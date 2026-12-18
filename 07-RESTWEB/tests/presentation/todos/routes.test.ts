@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
 import request from 'supertest';
+import { prisma } from '../../../src/data/postgres';
 import { testServer } from '../../test-server';
 
 describe('Todo route testing', () => {
@@ -7,8 +8,12 @@ describe('Todo route testing', () => {
     await testServer.start();
   });
 
-  afterAll(() => {
-    testServer.close();
+  afterAll(async () => {
+    try {
+      await testServer.close();
+    } finally {
+      await prisma.close();
+    }
   });
 
   test('should return TODOs api/todos', async () => {

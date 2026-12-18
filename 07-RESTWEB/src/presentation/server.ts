@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import type { Server as HttpServer } from 'node:http';
 import path from 'path';
 
 interface Options {
@@ -9,7 +10,7 @@ interface Options {
 
 export class Server {
   public readonly app = express();
-  private serverListener?: any;
+  private serverListener: HttpServer | undefined;
   private readonly port: number;
   private readonly publicPath: string;
   private readonly routes: Router;
@@ -47,7 +48,23 @@ export class Server {
       console.log(`Server running on PORT ${this.port}`);
     });
   }
-  public close() {
-    this.serverListener?.close();
+  public close(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!this.serverListener) {
+        resolve();
+        return;
+      }
+
+      this.serverListener.close((error) => {
+        this.serverListener = undefined;
+
+        if (error) {
+          reject(error);
+          return;
+        }
+
+        resolve();
+      });
+    });
   }
 }
