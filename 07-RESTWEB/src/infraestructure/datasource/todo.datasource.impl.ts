@@ -5,6 +5,7 @@ import {
   TodoEntity,
   UpdateTodoDTO,
 } from '../../domain';
+import { CustomError } from '../../domain/errors/custom.error';
 
 export class TodoDatasourceImpl implements TodoDatasource {
   async create(createTodoDto: CreateTodoDTO): Promise<TodoEntity> {
@@ -24,7 +25,7 @@ export class TodoDatasourceImpl implements TodoDatasource {
   async findById(id: number): Promise<TodoEntity> {
     const todo = await prisma.orm.public.todo.where({ id }).first();
 
-    if (!todo) throw `Todo with id ${id} not found`;
+    if (!todo) throw new CustomError(`Todo with id ${id} not found`, 404);
     return TodoEntity.fromObject(todo);
   }
 
