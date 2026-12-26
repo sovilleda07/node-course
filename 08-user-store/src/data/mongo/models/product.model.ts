@@ -29,4 +29,9 @@ const productSchema = new mongoose.Schema({
   },
 });
 
+productSchema.set('toJSON', {
+  virtuals: true,
+  transform: (doc, { _id, __v, ...rest }) => ({ ...rest }),
+});
+
 export const ProductModel = mongoose.model('Product', productSchema);
