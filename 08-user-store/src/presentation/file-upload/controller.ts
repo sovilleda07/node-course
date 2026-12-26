@@ -22,16 +22,14 @@ export class FileUploadController {
         .json({ error: `Invalid type: ${type}, valid ones ${validTypes}` });
     }
 
-    if (!req.files || Object.keys(req.files).length === 0)
-      return res.status(400).json({ error: 'No files where selected' });
-
-    const file = req.files.file as UploadedFile;
+    const file = req.body.files[0] as UploadedFile;
 
     this.fileUploadService
       .uploadSingle(file, `uploads/${type}`)
       .then((uploaded) => res.json(uploaded))
       .catch((error) => this.handleError(error, res));
   };
+
   uploadMultipleFile = (req: Request, res: Response) => {
     res.json('Upload multiple file');
   };

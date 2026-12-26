@@ -19,7 +19,7 @@ export class FileUploadService {
     validExtensions: string[] = ['png', 'jpg', 'jpeg', 'gif'],
   ) {
     try {
-      const fileExtension = file.mimetype.split('/').at(1) || '';
+      const fileExtension = file.mimetype.split('/').at(1) ?? '';
       if (!validExtensions.includes(fileExtension)) {
         throw CustomError.badRequest(
           `Invalid extension: ${fileExtension}, valid ones ${validExtensions}`,
@@ -35,7 +35,7 @@ export class FileUploadService {
 
       return { fileName };
     } catch (error) {
-      // console.log({ error });
+      console.log({ error });
       throw error;
     }
   }
