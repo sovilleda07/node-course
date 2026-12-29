@@ -1,33 +1,34 @@
-import { Webhooks } from '@octokit/webhooks';
+import * as crypto from 'crypto';
+
 import { NextFunction, Request, Response } from 'express';
-import type { Buffer } from 'node:buffer';
 import { envs } from '../../../config';
 
-declare global {
-  namespace Express {
-    interface Request {
-      rawBody?: Buffer;
-    }
-  }
-}
+const WEBHOOK_SECRET = envs.SECRET_TOKEN;
 
-const webhooks = new Webhooks({ secret: envs.SECRET_TOKEN });
+const verify_signature = (req: Request) => {
+  try {
+    const signature = crypto
+      .createHmac('sha256', WEBHOOK_SECRET)
+      .update(JSON.stringify(req.body))
+      .digest('hex');
+
+    const xHubSignature = req.header('x-hub-signature-256') ?? '';
+
+    let trusted = Buffer.from(`sha256=${signature}`, 'ascii');
+    let untrusted = Buffer.from(xHubSignature, 'ascii');
+    return crypto.timingSafeEqual(trusted, untrusted);
+  } catch (error) {
+    return false;
+  }
+};
 
 export class GithubSha256Middleware {
-  static verify = async (req: Request, res: Response, next: NextFunction) => {
-    const signature = req.header('x-hub-signature-256');
-
-    if (!signature) {
-      res.status(401).send('Unauthorized');
-      return;
-    }
-
-    if (!req.rawBody?.length) {
-      res.status(400).send('Missing request body');
-      return;
-    }
-
-    if (!(await webhooks.verify(req.rawBody.toString('utf8'), signature))) {
+  static verifySignature = (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    if (!verify_signature(req)) {
       res.status(401).send('Unauthorized');
       return;
     }
